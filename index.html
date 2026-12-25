@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Yusei+Magic&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <!-- ============================================================
-     学力テスト 算数（版19）  県算数テスト2027 の 大問1〜16（20問）の 練習アプリ
+     学力テスト 算数（版20）  県算数テスト2027 の 大問1〜16（20問）の 練習アプリ
      土台：zukei_base5（10問チャレンジ・📝テストの 練習・はなまる・ゆれ止め）
      版2：大問2・3 に「大きい数49」の「数字で書く」「10倍」を 小タブで 入れた（B-2）
      版3：大問4 に「分数76」の「いくつ分」「数直線」を 3年生むけに 直して 入れた（B-3）
@@ -28,6 +28,7 @@
      版17：どの 小タブでも キーボードで 入れられる ように した（B-14）。大問12 の ヒントを、はりの まわりを 大きく 見せる 形に した
      版18：大問14 に「□を つかった 式」の チェックを 足した（外す＝わり算の 式だけ、つける＝① □の 式 → ② わり算）。大問14 の ヒントを、うすい テープを ならべる 図に した
      版19：大問4 に「分母」「1を 見つける」「1を 見つける 2」を 足した（B-3 の うしろ）
+     版20：大問14 に「倍の見方25」の「何倍」「比べる数」「ランダム」を 入れた（B-7 の うしろ）
      【きまり】ヒントは 文で 説明しない（図で 見せる）。画面を ゆらさない。
      ============================================================ -->
 <style>
@@ -896,7 +897,7 @@ const GROUPS = [
   { id:'q11', icon:'11', label:'三角形',   modes:['d11','d11n','d11c'] },
   { id:'q12', icon:'12', label:'重さ',     modes:['d12s','d12w'] },
   { id:'q13', icon:'13', label:'単位',     modes:['d13','d13t'] },
-  { id:'q14', icon:'14', label:'倍',       modes:['d14s'] },
+  { id:'q14', icon:'14', label:'倍',       modes:['d14s','d14t','d14c','d14r'] },
   { id:'q15', icon:'15', label:'グラフ',   modes:['d15a','d15b','d15m','d15t'] },
   { id:'q16', icon:'16', label:'表',       modes:['d16','d16n'] }
 ];
@@ -1592,28 +1593,34 @@ const MODES = {
       return [OP(u(a),1),OP(u(c-k),0,'「'+k+'倍」は「'+k+' 多い」では ないよ'),OP(u(c+k),0,m),OP(u(c*k),0,m)];
     },
     fig(){
+      const dn=phase==='done', kd=data.kd||'base', un=(t,v)=>kd===t&&!dn?'□':v, uc=t=>kd!==t?C.ink:dn?C.ok:C.coral;      // kd＝□に する もの（base もとに する 数／times 何倍／compare 比べる 数）
       const s=this.SC[data.i], x0=W*0.17, w=W*0.68, h=H*0.13, y1=H*0.20, y2=H*0.53, y3=H*0.80, X=v=>x0+w*v/data.k, fs=Math.min(22,W*0.034), L=(v,y)=>drawLine({x:X(v),y:y},{x:X(v),y:y3+8},{dash:[5,6],lw:1.5,color:C.inkSoft});
       L(0,y1); L(1,y1); L(data.k,y1);
       box(x0,y1,w,h,{fill:'#a9d8f7',lw:3}); for(let i=1;i<data.k;i++) drawLine({x:X(i),y:y1},{x:X(i),y:y1+h},{dash:[5,5],lw:1.5});
       box(x0,y2,w/data.k,h,{fill:'#f9c6e0',lw:3});
       tx(x0-W*0.075,y1+h/2,s.b,fs); tx(x0-W*0.075,y2+h/2,s.s,fs);
-      brace(X(0)+2,X(data.k)-2,y1-5,H*0.045,C.ink,2); drawText((X(0)+X(data.k))/2,y1-H*0.065,data.c+s.u,{size:fs});
-      brace(X(0)+2,X(1)-2,y2-4,H*0.03,C.ink,2); this.lab(0,(phase==='done'?data.a:'□')+s.u,phase==='done'?C.ok:C.coral);
-      drawLine({x:x0,y:y3},{x:W*0.90,y:y3},{lw:3}); [0,1,data.k].forEach(v=>tx(X(v),y3+H*0.09,v+(v===data.k?'（倍）':''),fs*0.95));
+      brace(X(0)+2,X(data.k)-2,y1-5,H*0.045,C.ink,2); this.shiro((X(0)+X(data.k))/2,y1-H*0.065,un('compare',data.c)+s.u,fs); drawText((X(0)+X(data.k))/2,y1-H*0.065,un('compare',data.c)+s.u,{size:fs,color:uc('compare')});
+      brace(X(0)+2,X(1)-2,y2-4,H*0.03,C.ink,2); this.lab(0,un('base',data.a)+s.u,uc('base'));
+      drawLine({x:x0,y:y3},{x:W*0.90,y:y3},{lw:3}); [0,1,data.k].forEach(v=>tx(X(v),y3+H*0.09,v===data.k?un('times',v)+'（倍）':v,fs*0.95,v===data.k?uc('times'):C.ink));
     },
-    /* テープの 上の「□こ」。となりに ならべても 重ならない 大きさに する（せますぎる ときは、ならべた ほうは □だけ） */
+    /* テープの 上の「□こ」。となりに ならべても 重ならない 大きさに する（せますぎる ときは、ならべた ほうは 単位を 書かない） */
     lab(i,t,col){
       const c=W*0.68/data.k, fs=Math.min(22,W*0.034), wd=x=>{ ctx.font='900 '+fs+'px "Yusei Magic",sans-serif'; return ctx.measureText(x).width; };
-      let z=fs*Math.min(1,(c-6)/wd(t)); if(z<10){ z=Math.min(fs,10); if(i) t='□'; }
-      drawText(W*0.17+c*(i+0.5),H*0.455,t,{size:z,color:col});
+      let z=fs*Math.min(1,(c-6)/wd(t)); if(z<10){ z=Math.min(fs,10); if(i) t=t.replace(/[^\d□]+$/,''); }
+      this.shiro(W*0.17+c*(i+0.5),H*0.455,t,z); drawText(W*0.17+c*(i+0.5),H*0.455,t,{size:z,color:col});
+    },
+    /* 字の うしろを 白く ぬる（□や 0の 中に、かっこの 線が 見えない ように） */
+    shiro(x,y,t,z){
+      const a=ctx.globalAlpha; ctx.font='900 '+z+'px "Yusei Magic",sans-serif'; const w=ctx.measureText(t).width;
+      ctx.globalAlpha=1; ctx.fillStyle='#fff'; ctx.fillRect(x-w/2,y-z*0.55,w,z*1.1); ctx.globalAlpha=a;
     },
     /* ヒント：もとに する 数の テープを、うすい 色で □倍ぶん ならべる */
     hintFig(noLab){
-      const x0=W*0.17, c=W*0.68/data.k, y=H*0.53;
+      const x0=W*0.17, c=W*0.68/data.k, y=H*0.53, kn=data.kd&&data.kd!=='base';      // kn＝もとに する 数が 分かって いる
       ctx.globalAlpha=0.4;
       for(let i=1;i<data.k;i++){
         box(x0+c*i,y,c,H*0.13,{fill:'#f9c6e0',lw:3});
-        if(!noLab){ brace(x0+c*i+2,x0+c*(i+1)-2,y-4,H*0.03,C.ink,2); this.lab(i,'□'+this.SC[data.i].u,C.coral); }
+        if(!noLab){ brace(x0+c*i+2,x0+c*(i+1)-2,y-4,H*0.03,C.ink,2); if(!(kn && i===1 && this.wide())) this.lab(i,(kn?data.a:'□')+this.SC[data.i].u,kn?C.ink:C.coral); }
       }
       ctx.globalAlpha=1;
     },
@@ -3474,7 +3481,7 @@ MODES.d16n = {
    ============================================================ */
 const baPadEl = document.getElementById('baPad');
 MODES.d14s = {
-  icon:'', label:'□の 式で とく', input:'none', pad:'bai', hide:false, sq:false, setup:bdSetup,      // sq＝「□を つかった 式」の チェック
+  icon:'', label:'元に する 数', input:'none', pad:'bai', hide:false, sq:false, setup:bdSetup,      // sq＝「□を つかった 式」の チェック
   get ctlHtml(){ return '<div class="jgctl ba"><button type="button"'+(this.hide?' class="on"':'')+'>'+this.ctlText()+'</button><button type="button" role="checkbox" aria-checked="'+this.sq+'" class="sq'+(this.sq?' on':'')+'"><span class="ck">✓</span>□を つかった 式</button></div>'; },
   ctlText(){ return this.hide ? '図の 表示を 出す' : '図の 表示を かくす'; },
   onCtl(b){
@@ -3558,10 +3565,84 @@ MODES.d14s = {
     if(!this.hide || phase==='done') return;
     const b=this.covers().filter(b=>p.x>=b.x-5&&p.x<=b.x+b.w+5&&p.y>=b.y-5&&p.y<=b.y+b.h+5).pop(); if(b) data.open[b.i]=!data.open[b.i];
   },
-  lab:MODES.d14.lab,
+  lab:MODES.d14.lab, shiro:MODES.d14.shiro,
   hintDraw(){ if(phase!=='done') MODES.d14.hintFig.call(this, this.hide && !data.open[3]); },      // 「□こ」を かくして いる 間は、ならべた ほうにも 出さない
   hint(){ const s=this.SC[data.i]; return !data.sq ? '□'+s.u+' が '+data.k+'つ分 ＝ '+data.c+s.u : data.s===0 ? '「'+s.s+'」 × 何倍 ＝ 「'+s.b+'」' : '□ × '+data.k+' ＝ '+data.c+'　→　□は ぎゃくの 計算で'; },
   guide(){ return phase==='done' ? MODES.d14.setsumei.call(this) : !data.sq ? 'もとに する 数を もとめる 式を 書こう。' : data.s===0 ? '① 分からない 数を □に して、かけ算の 式を 書こう。' : '② □に 入る 数を もとめる 式を 書こう。'; }
+};
+/* ---- 大問14：「何倍」「比べる数」「ランダム」（倍の見方25。版20） ----
+   図・キー・ボタンは d14s と 同じ ものを つかう。data.kd＝もとめる もの（times 何倍／compare 比べる 数／base 元に する 数）
+   文章の 中の a＝元に する 数、c＝比べる 数、k＝何倍。じゅん番は d14s の SC と 同じ [何倍, 比べる 数] */
+const BAI_T = [
+  [(a,c)=>['去年は 学級園で ヒョウタンが '+a+'こ とれました。今年は '+c+'こ とれました。','今年 とれた 数は、去年の 何倍ですか。'],
+   (a,k)=>['去年は 学級園で ヒョウタンが '+a+'こ とれました。今年は 去年の '+k+'倍 とれました。','ヒョウタンは 今年 何こ とれましたか。']],
+  [(a,c)=>['青い リボンの 長さは '+a+'mです。赤い リボンの 長さは '+c+'mです。','赤い リボンの 長さは、青い リボンの 長さの 何倍ですか。'],
+   (a,k)=>['青い リボンの 長さは '+a+'mです。赤い リボンは 青い リボンの '+k+'倍の 長さです。','赤い リボンの 長さは 何mですか。']],
+  [(a,c)=>['弟は カードを '+a+'まい 持って います。兄は '+c+'まい 持って います。','兄の カードの 数は、弟の カードの 数の 何倍ですか。'],
+   (a,k)=>['弟は カードを '+a+'まい 持って います。兄は 弟の '+k+'倍 持って います。','兄は カードを 何まい 持って いますか。']],
+  [(a,c)=>['バケツに 水が '+a+'L 入って います。水そうには 水が '+c+'L 入って います。','水そうの 水は、バケツの 水の 何倍ですか。'],
+   (a,k)=>['バケツに 水が '+a+'L 入って います。水そうの 水は バケツの 水の '+k+'倍です。','水そうの 水は 何Lですか。']],
+  [(a,c)=>['あやとさんの 紙ひこうきは '+a+'m、お兄さんの 紙ひこうきは '+c+'m 飛びました。','お兄さんの 紙ひこうきは、あやとさんの 紙ひこうきの 何倍 飛びましたか。'],
+   (a,k)=>['あやとさんの 紙ひこうきは '+a+'m 飛びました。お兄さんの 紙ひこうきは、その '+k+'倍 飛びました。','お兄さんの 紙ひこうきは 何m 飛びましたか。']],
+  [(a,c)=>['赤い テープの 長さは '+a+'cmです。青い テープの 長さは '+c+'cmです。','青い テープの 長さは、赤い テープの 長さの 何倍ですか。'],
+   (a,k)=>['赤い テープの 長さは '+a+'cmです。青い テープの 長さは、その '+k+'倍です。','青い テープの 長さは 何cmですか。']],
+  [(a,c)=>['ミニトマトの 高さは '+a+'cmです。ひまわりの 高さは '+c+'cmです。','ひまわりの 高さは、ミニトマトの 高さの 何倍ですか。'],
+   (a,k)=>['ミニトマトの 高さは '+a+'cmです。ひまわりの 高さは、その '+k+'倍です。','ひまわりの 高さは 何cmですか。']],
+  [(a,c)=>['ゆいさんは 本を '+a+'ページ 読みました。お姉さんは '+c+'ページ 読みました。','お姉さんが 読んだ ページ数は、ゆいさんの 何倍ですか。'],
+   (a,k)=>['ゆいさんは 本を '+a+'ページ 読みました。お姉さんは、その '+k+'倍 読みました。','お姉さんは 何ページ 読みましたか。']],
+  [(a,c)=>['水とうには 水が '+a+'dL 入ります。やかんには 水が '+c+'dL 入ります。','やかんに 入る 水の かさは、水とうの 何倍ですか。'],
+   (a,k)=>['水とうには 水が '+a+'dL 入ります。やかんには、その '+k+'倍の 水が 入ります。','やかんには 水が 何dL 入りますか。']],
+  [(a,c)=>['たくみさんは なわとびを '+a+'回 とびました。お父さんは '+c+'回 とびました。','お父さんが とんだ 回数は、たくみさんの 何倍ですか。'],
+   (a,k)=>['たくみさんは なわとびを '+a+'回 とびました。お父さんは、その '+k+'倍 とびました。','お父さんは なわとびを 何回 とびましたか。']],
+  [(a,c)=>['えんぴつの ねだんは '+a+'円です。ノートの ねだんは '+c+'円です。','ノートの ねだんは、えんぴつの ねだんの 何倍ですか。'],
+   (a,k)=>['えんぴつの ねだんは '+a+'円です。ノートの ねだんは、その '+k+'倍です。','ノートの ねだんは 何円ですか。']],
+  [(a,c)=>['子どもの ねこの 重さは '+a+'gです。親の ねこの 重さは '+c+'gです。','親の ねこの 重さは、子どもの ねこの 重さの 何倍ですか。'],
+   (a,k)=>['子どもの ねこの 重さは '+a+'gです。親の ねこの 重さは、その '+k+'倍です。','親の ねこの 重さは 何gですか。']]
+];
+const BAI_BASE = {
+  __proto__:MODES.d14s,
+  get hide(){ return MODES.d14s.hide; }, set hide(v){ MODES.d14s.hide=v; },            // ボタンの じょうたいは 4つの 小タブで 同じ
+  get sq(){ return MODES.d14s.sq; }, set sq(v){ MODES.d14s.sq=v; },
+  get ctlHtml(){ return '<div class="jgctl ba"><button type="button"'+(this.hide?' class="on"':'')+'>'+this.ctlText()+'</button></div>'; },
+  make(f){ MODES.d14s.make.call(this,f); data.kd=this.kd; },
+  reset(){ MODES.d14s.reset.call(this); if(data.kd!=='base'){ data.sq=false; data.s=1; this.boxKey(); } },      // □の 式は「元に する 数」だけ
+  ques(){ const D=data; return D.kd==='times' ? BAI_T[D.i][0](D.a,D.c) : D.kd==='compare' ? BAI_T[D.i][1](D.a,D.k) : MODES.d14s.ques.call(this); },
+  prompt(){
+    const D=data, u=this.SC[D.i].u, done=phase==='done'; if(D.kd==='base') return MODES.d14s.prompt.call(this);
+    return '<span class="basiki '+(done?'ok':'now')+'">式　'+(D.t.join(' ')||'<i>？</i>')+'</span><span class="basiki '+(done?'ok':'yet')+'">答え　'+(done?(D.kd==='times'?D.k+'倍':D.c+u):'<i>？</i>')+'</span>';
+  },
+  judge(){
+    const D=data, [x,o,y]=D.t, a=''+D.a, c=''+D.c, k=''+D.k, T=D.kd==='times', ng=msg=>applyJudge({ ok:false, msg }), ok=msg=>{ phase='done'; applyJudge({ ok:true, msg }); };
+    if(D.kd==='base'){ MODES.d14s.judge.call(this); return; }
+    if(!x||!o||!y){ say(x&&o?'つぎの 数まで 書こう':'式を 書こう','ng'); return; }
+    if(T ? o==='÷'&&x===c&&y===a : o==='×'&&x===a&&y===k) ok('せいかい！ 🎉');
+    else if(!T && o==='×' && x===k && y===a) ok('せいかい！（もとに する 数）×（何倍）の じゅんに 書くと、もっと いいよ');      // もとの アプリと 同じ：正解に する
+    else if(o==='＋'||o==='−') ng('「'+(T?'何':k)+'倍」は たし算・ひき算では ないよ');
+    else if(T && o==='×') ng('いくつ分かを もとめる 計算だよ');
+    else if(T && x===a && y===c) ng('わられる 数と わる 数が 反対だよ');
+    else if(!T && o==='÷') ng('答えは '+a+' より 大きく なるよ');
+    else ng('問題の 数を もう一度 見よう');
+  },
+  wide(){ ctx.font='900 10px "Yusei Magic",sans-serif'; return ctx.measureText(data.a+this.SC[data.i].u).width+ctx.measureText(data.a).width+4 > W*0.68/data.k*2; },      // スマホで「10ページ」などが となりの 数に かかる ときは、となりの 数を 書かない
+  hint(){ const D=data, u=this.SC[D.i].u; return D.kd==='times' ? D.a+u+' が □つ分 ＝ '+D.c+u : D.kd==='compare' ? D.a+u+' が '+D.k+'つ分 ＝ □'+u : MODES.d14s.hint.call(this); },
+  guide(){
+    const D=data, d=phase==='done';
+    return D.kd==='times' ? (d ? D.c+' ÷ '+D.a+' ＝ '+D.k+'。 たしかめ：'+D.a+' × '+D.k+' ＝ '+D.c : '何倍かを もとめる 式を 書こう。')
+         : D.kd==='compare' ? (d ? D.a+' × '+D.k+' ＝ '+D.c+'。 '+D.a+this.SC[D.i].u+'の '+D.k+'つ分だね。' : '比べる 数を もとめる 式を 書こう。') : MODES.d14s.guide.call(this);
+  }
+};
+MODES.d14t = { __proto__:BAI_BASE, label:'何倍', kd:'times' };
+MODES.d14c = { __proto__:BAI_BASE, label:'比べる 数', kd:'compare' };
+/* ランダム：3しゅるいを 1組に して まぜ、1つずつ 出す（出る 回数が そろう。同じ しゅるいは つづかない）。1問めは テストと 同じ「元に する 数」 */
+MODES.d14r = {
+  __proto__:BAI_BASE, label:'ランダム', kd:'', bag:[],
+  setup(){
+    const prev=this.kd;
+    if(mihonOn && !seen[mode]) this.bag=['base'].concat(shuffle(['times','compare']));
+    else if(!this.bag.length) do{ this.bag=shuffle(['times','compare','base']); }while(this.bag[0]===prev);
+    this.kd=this.bag.shift(); bdSetup.call(this);
+  },
+  get ctlHtml(){ const t=Object.getOwnPropertyDescriptor(MODES.d14s,'ctlHtml').get.call(this); return data.kd==='base' ? t : t.replace('role="checkbox"','role="checkbox" style="visibility:hidden"'); }      // チェックは「元に する 数」の ときだけ（場所は とって おく）
 };
 baPadEl.addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b || !M.key || chalResultOpen()) return; M.key(b.dataset.k); b.blur(); });
 document.addEventListener('keydown', e=>{
